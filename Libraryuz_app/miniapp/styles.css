@@ -1,0 +1,1405 @@
+/* ==========================================================================
+   Library.uz — Warm Reading Room, 3D Hardcover Books & Wooden Bookshelf UI
+   ========================================================================== */
+
+:root,
+html[data-theme="oxford"] {
+  /* Default Dark: Oxford Emerald Library & Antique Champagne Gold */
+  --bg: #101a15;
+  --bg2: #17241e;
+  --surface: #203129;
+  --text: #eff3ec;
+  --hint: #96aa9d;
+  --accent: #d4a857;
+  --accent-soft: rgba(212, 168, 87, 0.16);
+  --accent-text: #101a15;
+  --emerald: #67b98f;
+  --emerald-soft: rgba(103, 185, 143, 0.16);
+  --border: rgba(214, 232, 220, 0.12);
+  --wood-top: #523b26;
+  --wood-front: #342416;
+  --wood-edge: #6f5035;
+  --wood-shadow: rgba(0, 0, 0, 0.52);
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+}
+
+html[data-theme="parchment"],
+html.light-theme {
+  /* Light Archival Parchment & Banker's Lamp Green */
+  --bg: #f5efe3;
+  --bg2: #fbf7ef;
+  --surface: #ede4d4;
+  --text: #231b14;
+  --hint: #756555;
+  --accent: #2c5e44;
+  --accent-soft: rgba(44, 94, 68, 0.12);
+  --accent-text: #fbf7ef;
+  --emerald: #9e6a2c;
+  --emerald-soft: rgba(158, 106, 44, 0.13);
+  --border: rgba(94, 63, 37, 0.14);
+  --wood-top: #c89b6b;
+  --wood-front: #9e7144;
+  --wood-edge: #dcb68b;
+  --wood-shadow: rgba(62, 39, 22, 0.22);
+}
+
+html[data-theme="telegram"] {
+  /* Native Telegram Theme */
+  --bg: var(--tg-theme-bg-color, #17212b);
+  --bg2: var(--tg-theme-secondary-bg-color, #232e3c);
+  --surface: color-mix(in srgb, var(--tg-theme-text-color, #ffffff) 9%, var(--tg-theme-bg-color, #17212b));
+  --text: var(--tg-theme-text-color, #f5f5f5);
+  --hint: var(--tg-theme-hint-color, #7f91a4);
+  --accent: var(--tg-theme-button-color, #5288c1);
+  --accent-soft: color-mix(in srgb, var(--tg-theme-button-color, #5288c1) 16%, transparent);
+  --accent-text: var(--tg-theme-button-text-color, #ffffff);
+  --emerald: var(--tg-theme-button-color, #5288c1);
+  --emerald-soft: color-mix(in srgb, var(--tg-theme-button-color, #5288c1) 15%, transparent);
+  --border: rgba(142, 151, 168, 0.18);
+  --wood-top: transparent;
+  --wood-front: transparent;
+  --wood-edge: transparent;
+  --wood-shadow: transparent;
+}
+
+html[data-theme="telegram"] .card::after { display: none; }
+html[data-theme="telegram"] body::before { display: none; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.42;
+  min-height: 100vh;
+  transition: background-color 0.28s ease, color 0.24s ease;
+}
+
+/* Subtle warm lamp glow at top of reading room */
+body::before {
+  content: "";
+  position: fixed;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 520px;
+  height: 280px;
+  background: radial-gradient(ellipse at center, rgba(201, 147, 75, 0.11) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html.light-theme body::before {
+  background: radial-gradient(ellipse at center, rgba(196, 139, 69, 0.14) 0%, transparent 70%);
+}
+
+svg.lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-logo svg.lucide { width: 20px; height: 20px; }
+.brand-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.2px;
+  line-height: 1.1;
+}
+.brand-sub { font-size: 11px; color: var(--hint); margin-top: 2px; }
+
+/* Topbar Actions (Language + Theme Popovers) */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-picker-wrap,
+.theme-picker-wrap { position: relative; }
+.lang-btn {
+  min-width: 58px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text);
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lang-btn svg.lucide { width: 14px; height: 14px; color: var(--accent); flex-shrink: 0; }
+.lang-menu { width: 184px; }
+.lang-picker-wrap.open .theme-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.lang-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--accent);
+}
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 224px;
+  padding: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.theme-picker-wrap.open .theme-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.theme-menu-head {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--hint);
+  padding: 5px 8px 4px;
+}
+.theme-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 9px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  transition: background 0.13s ease, border-color 0.13s ease;
+}
+.theme-opt:hover { background: var(--surface); }
+.theme-opt.active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.theme-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding-bottom: 3px;
+  flex-shrink: 0;
+}
+.theme-swatch i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.theme-opt-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.theme-opt-txt b { font-size: 13px; font-weight: 700; }
+.theme-opt-txt small { font-size: 11px; color: var(--hint); margin-top: 2px; }
+.theme-chk { width: 15px; height: 15px; color: var(--accent); opacity: 0; }
+.theme-opt.active .theme-chk { opacity: 1; }
+
+.content {
+  position: relative;
+  z-index: 1;
+  padding: 12px 14px 96px;
+  max-width: 680px;
+  margin: 0 auto;
+  transition: padding-bottom 0.2s ease;
+}
+
+/* Extra bottom clearance whenever sticky Audio Player is open so pagination is NEVER covered */
+body.has-audio .content {
+  padding-bottom: 224px;
+}
+
+.search-box {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.search-input {
+  flex: 1;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.search-input::placeholder { color: var(--hint); }
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 12px;
+  padding: 10px 15px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.btn-primary:active { opacity: 0.88; transform: scale(0.97); }
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.chips.is-dragging { cursor: grabbing; user-select: none; }
+.chips::-webkit-scrollbar { display: none; }
+
+@media (pointer: fine) {
+  .chips {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .chips::-webkit-scrollbar { display: block; height: 5px; }
+  .chips::-webkit-scrollbar-track { background: transparent; }
+  .chips::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+}
+
+.chip {
+  flex: 0 0 auto;
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.chip svg.lucide { width: 14px; height: 14px; }
+
+.chip.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.section-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--hint);
+  margin: 4px 0 12px;
+  gap: 8px;
+}
+
+.card-list { display: flex; flex-direction: column; gap: 14px; }
+
+/* Wooden Bookshelf Card */
+.card {
+  position: relative;
+  display: flex;
+  gap: 15px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 13px 16px;
+  align-items: flex-start;
+  overflow: visible;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+/* Tactile wooden bookshelf ledge at bottom of every book card */
+.card::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  height: 7px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(
+    180deg,
+    var(--wood-edge) 0%,
+    var(--wood-top) 36%,
+    var(--wood-front) 100%
+  );
+  box-shadow: 0 3px 8px var(--wood-shadow);
+  pointer-events: none;
+}
+
+.card-clickable { cursor: pointer; }
+.card-clickable:active { border-color: var(--accent); }
+
+/* ==========================================================================
+   3D Hardcover Book (inspired by scastiel/3d-book-image-css & mawise/bookshelf)
+   ========================================================================== */
+.book-3d-wrap {
+  perspective: 420px;
+  width: 66px;
+  height: 92px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Warm contact shadow on the wooden shelf right beneath the 3D book */
+.book-3d-wrap::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 4px;
+  bottom: -5px;
+  height: 8px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.book-3d {
+  position: relative;
+  width: 60px;
+  height: 88px;
+  transform-style: preserve-3d;
+  transform: rotateY(-20deg);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-clickable:hover .book-3d,
+.card-clickable:active .book-3d {
+  transform: rotateY(-4deg) translateY(-2px);
+}
+
+/* Cream-white paper page block along right edge */
+.book-3d::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  right: -7px;
+  width: 9px;
+  border-radius: 0 2px 2px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #f3ece0 0px,
+    #f3ece0 1.5px,
+    #d6cbb8 1.5px,
+    #d6cbb8 2.5px
+  );
+  transform: rotateY(72deg) translateX(2px);
+  box-shadow: inset 1px 0 2px rgba(0, 0, 0, 0.22);
+}
+
+/* Hardcover front face (either real cover image or clothbound fallback) */
+.book-3d-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  box-shadow:
+    -3px 4px 12px rgba(0, 0, 0, 0.42),
+    inset 4px 0 6px rgba(255, 255, 255, 0.14),
+    inset 7px 0 2px rgba(0, 0, 0, 0.26);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3a2b20;
+}
+
+/* Spine crease groove on left edge */
+.book-3d-face::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 9px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(0, 0, 0, 0.2) 68%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.book-3d-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Classic clothbound cover variants when no cover photo exists */
+.book-cloth-0 { background: linear-gradient(145deg, #5d2630 0%, #3b151c 100%); color: #e8c78a; }
+.book-cloth-1 { background: linear-gradient(145deg, #274f3b 0%, #173325 100%); color: #e5ca92; }
+.book-cloth-2 { background: linear-gradient(145deg, #5c3d22 0%, #382311 100%); color: #ebd09b; }
+.book-cloth-3 { background: linear-gradient(145deg, #2c3e4f 0%, #192530 100%); color: #e4c68e; }
+
+.book-3d-face svg.lucide {
+  width: 22px;
+  height: 22px;
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   3D Retro Audio Cassette Tape (Audiobooks tab)
+   ========================================================================== */
+.cassette-wrap {
+  perspective: 420px;
+  width: 82px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin-top: 6px;
+}
+
+.cassette-wrap::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -6px;
+  height: 8px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.cassette {
+  position: relative;
+  width: 80px;
+  height: 54px;
+  border-radius: 7px;
+  background: linear-gradient(155deg, #2a2826 0%, #191716 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    -3px 5px 12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+  transform-style: preserve-3d;
+  transform: rotateY(-14deg) rotateX(6deg);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  padding: 5px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-clickable:hover .cassette,
+.card-clickable:active .cassette,
+.card.is-playing .cassette {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-2px);
+}
+
+.card.is-playing .cassette {
+  border-color: var(--accent);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.5),
+    0 0 0 1px var(--accent-soft);
+}
+
+/* Cassette sticker label with cover art */
+.cassette-label {
+  position: relative;
+  flex: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #3a2b20;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cassette-label img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+}
+
+/* Center translucent tape window with two spinning reels */
+.cassette-window {
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(12, 11, 10, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.cassette-reel {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px dashed #e9dfc9;
+  background: radial-gradient(circle, #181615 35%, #d4a857 36%, #d4a857 52%, transparent 54%);
+}
+
+.card.is-playing .cassette-reel {
+  animation: reelSpin 2.2s linear infinite;
+}
+
+@keyframes reelSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Bottom trapezoidal magnetic head bridge */
+.cassette-bridge {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 6px;
+  background: #121110;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px 3px 0 0;
+}
+
+/* Non-book square covers (OTM, Journals, Scopus) */
+.cover {
+  width: 58px;
+  height: 76px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.cover svg.lucide { width: 22px; height: 22px; }
+
+.card-body { flex: 1; min-width: 0; }
+.card-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.28;
+  margin-bottom: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-sub {
+  font-size: 12.5px;
+  color: var(--hint);
+  margin-bottom: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tag svg.lucide { width: 11px; height: 11px; }
+
+.tag-muted {
+  background: var(--surface);
+  color: var(--hint);
+}
+
+.card-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.btn-sm {
+  background: var(--accent);
+  color: var(--accent-text);
+  border: none;
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 0.14s ease, transform 0.12s ease;
+}
+.btn-sm svg.lucide { width: 14px; height: 14px; }
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.btn-sm:active { opacity: 0.84; transform: scale(0.97); }
+
+/* Steam-style Pagination + Custom Dark/Warm Popover Limit Bar */
+.pager-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.limit-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--hint);
+}
+
+.steam-dd {
+  position: relative;
+  display: inline-block;
+}
+
+.steam-dd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 66px;
+  height: 32px;
+  padding: 0 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.steam-dd.open .steam-dd-btn,
+.steam-dd-btn:hover {
+  border-color: var(--accent);
+}
+
+.steam-dd-chev {
+  width: 14px;
+  height: 14px;
+  opacity: 0.78;
+  transition: transform 0.16s ease;
+}
+
+.steam-dd.open .steam-dd-chev {
+  transform: rotate(180deg);
+}
+
+.steam-dd-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  min-width: 78px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.steam-dd.open .steam-dd-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.steam-dd-opt {
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.steam-dd-opt:hover {
+  background: var(--accent-soft);
+}
+
+.steam-dd-opt.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.pager-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pager-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pager-btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.pager-btn:disabled { opacity: 0.35; cursor: default; }
+.pager-page-text { font-size: 12.5px; font-weight: 600; color: var(--text); padding: 0 4px; }
+
+.grade-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.grade-btn {
+  background: var(--bg2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 4px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.grade-btn.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.empty, .loader {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--hint);
+  font-size: 14px;
+}
+.empty-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+.empty-icon svg.lucide { width: 24px; height: 24px; }
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Sticky Plyr Audiobook Player (Warm Wood & Brass) */
+.audio-bar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 64px;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg2) 95%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  border-radius: 16px;
+  padding: 10px 12px 8px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  --plyr-color-main: var(--accent);
+  --plyr-audio-controls-background: transparent;
+  --plyr-audio-control-color: var(--text);
+  --plyr-audio-control-color-hover: var(--accent-text);
+  --plyr-range-track-height: 5px;
+  --plyr-control-spacing: 6px;
+  --plyr-control-icon-size: 15px;
+}
+
+.audio-bar-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+
+.ab-cover, .ab-cover-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audio-bar-meta { flex: 1; min-width: 0; }
+.ab-title {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ab-author { font-size: 11.5px; color: var(--hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.btn-mini {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-speed { color: var(--accent); }
+.plyr--audio .plyr__controls { padding: 4px 0 2px; border-radius: 10px; }
+
+.toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  background: var(--accent);
+  color: var(--accent-text);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  max-width: 90%;
+  text-align: center;
+}
+
+.hidden { display: none !important; }
+
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.tab {
+  background: none;
+  border: none;
+  color: var(--hint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 4px 2px;
+  font-family: var(--font-sans);
+}
+.tab svg.lucide { width: 19px; height: 19px; }
+.tab small { font-size: 10.5px; font-weight: 600; }
+.tab.active { color: var(--accent); }
+
+/* Full-Screen Virtual Book Reader (Warm Desk Lamp Stage) */
+.reader-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.reader-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+
+.reader-title-wrap { flex: 1; min-width: 0; }
+.rd-title {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rd-sub { font-size: 11.5px; color: var(--hint); }
+
+.reader-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px;
+  background: radial-gradient(circle at 50% 30%, #241c15 0%, #110d0a 100%);
+}
+
+.flip-book { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65); }
+
+.fb-page {
+  background: #faf6ee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.fb-page canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.fb-page-loading { color: #756555; font-size: 13px; font-weight: 500; }
+
+.rd-error {
+  text-align: center;
+  padding: 28px 20px;
+  max-width: 320px;
+}
+.rd-error-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+.rd-error-icon svg.lucide { width: 24px; height: 24px; }
+.rd-error-text { color: var(--hint); font-size: 13.5px; margin-bottom: 14px; }
+
+.rd-iframe {
+  width: 100%;
+  height: 100%;
+  background: #faf6ee;
+  border-radius: 10px;
+}
+
+.reader-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+
+.rd-nav-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rd-counter { font-size: 13px; font-weight: 700; color: var(--text); }
+
+/* ==========================================================================
+   Responsive Auto-Adjustment: Tablet (>= 640px) & Laptop / Desktop (>= 1040px)
+   ========================================================================== */
+@media (min-width: 640px) {
+  .topbar {
+    padding: 12px 24px;
+  }
+  .content {
+    max-width: 920px;
+    padding: 18px 24px 104px;
+  }
+  .card-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  .card {
+    height: 100%;
+  }
+  .grade-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .audio-bar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(680px, calc(100% - 32px));
+    bottom: 72px;
+  }
+  .tabbar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(560px, calc(100% - 24px));
+    bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 7px 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (min-width: 1040px) {
+  .content {
+    max-width: 1220px;
+    padding: 22px 28px 110px;
+  }
+  .search-box {
+    max-width: 720px;
+  }
+  .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    cursor: default;
+  }
+  .card-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .grade-grid {
+    grid-template-columns: repeat(11, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Native View Transitions (Fade + Morph) & Gliding Tab Indicator
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Radial theme morph wave originating from top-right palette button */
+html.theme-morphing::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+html.theme-morphing::view-transition-new(root) {
+  z-index: 2;
+  animation: themeCircleReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes themeCircleReveal {
+  from { clip-path: circle(0% at 92% 32px); }
+  to { clip-path: circle(155% at 92% 32px); }
+}
+
+/* Directional / gentle blur-fade morph for tab & content changes */
+html.content-morphing::view-transition-old(vt-main) {
+  animation: vtFadeOut 0.22s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+html.content-morphing::view-transition-new(vt-main) {
+  animation: vtFadeIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vtFadeOut {
+  from { opacity: 1; transform: scale(1); filter: blur(0px); }
+  to { opacity: 0; transform: scale(0.985); filter: blur(3px); }
+}
+@keyframes vtFadeIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+}
+
+.content {
+  view-transition-name: vt-main;
+}
+.topbar {
+  view-transition-name: vt-topbar;
+}
+.tabbar {
+  view-transition-name: vt-tabbar;
+}
+
+/* Gliding morph pill inside bottom tabbar */
+.tabbar {
+  overflow: hidden;
+}
+.tab-morph-pill {
+  position: absolute;
+  top: 5px;
+  bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+  left: 4px;
+  width: calc((100% - 8px) / 5);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.26s ease;
+}
+.tab {
+  position: relative;
+  z-index: 1;
+  transition: color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tab.active {
+  transform: translateY(-1px);
+}
+.tab.active svg.lucide {
+  transform: scale(1.08);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Smooth fade + morph open AND close for Audio Bar, Reader Modal, Toast */
+.audio-bar {
+  transition: opacity 0.30s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.30s;
+}
+.audio-bar.hidden {
+  display: block !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  transform: translateY(28px) scale(0.96);
+}
+@media (min-width: 640px) {
+  .tab-morph-pill {
+    top: 6px;
+    bottom: 6px;
+    left: 10px;
+    width: calc((100% - 20px) / 5);
+  }
+  .audio-bar.hidden {
+    transform: translate(-50%, 28px) scale(0.96);
+  }
+}
+
+.reader-modal {
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+}
+.reader-modal.hidden {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+
+.toast {
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+}
+.toast.hidden {
+  display: block !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -14px) scale(0.95);
+}
+
+.topbar, .tabbar, .pager-bar, .grade-btn, .btn-mini, .pager-btn, .chip {
+  transition: background-color 0.26s ease, color 0.22s ease, border-color 0.22s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+@media (hover: hover) {
+  .card-clickable:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

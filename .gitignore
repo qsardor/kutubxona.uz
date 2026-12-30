@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Downloaded files & temporary downloads
+downloads/
+books/
+test_dl/
+*.pdf
+*.djvu
+*.epub
+*.part
+catalog_index.json
+*.db
+*.db-wal
+*.db-shm
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Secrets & Environment
+.env*
+.dev.vars
+node_modules/
+.wrangler/
+.tgcloud/

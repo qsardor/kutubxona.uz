@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kutubxona-uz"
+version = "0.0.1"
+description = "Kutubxona.uz — Uzbekistan National Digital Library CLI, Telegram Bot & Mini App (UniLibrary, ZiyoNET, Kitob.uz, NatLib, Diss, Press)"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+authors = [
+    { name = "Antigravity & Q.S@RDOR" }
+]
+keywords = [
+    "library",
+    "uzbekistan",
+    "unilibrary",
+    "ziyonet",
+    "natlib",
+    "dissertations",
+    "academic",
+    "education",
+    "books",
+    "downloader"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+    "Topic :: Internet",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/qsardor/kutubxona.uz"
+Repository = "https://github.com/qsardor/kutubxona.uz.git"
+Issues = "https://github.com/qsardor/kutubxona.uz/issues"
+
+[project.scripts]
+kutubxona = "library:main"
+library = "library:main"
+unilibrary = "library:main"
+
+[tool.setuptools]
+package-dir = {"" = "cli"}
+py-modules = ["library", "unilibrary"]
+
+[tool.setuptools.data-files]
+"share/library" = ["cli/kitob_catalog.json"]

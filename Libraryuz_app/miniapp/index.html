@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kutubxona — O'zbekiston Milliy Elektron Kutubxonasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo"><i data-lucide="library"></i></div>
+      <div>
+        <div class="brand-title">kutubxona.uz</div>
+        <div class="brand-sub" data-i18n="brandSub">1,000,000+ kitob · 8,311 audio · 5.2M Scopus</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="lang-picker-wrap" id="langPickerWrap">
+        <button type="button" id="langBtn" class="btn-mini lang-btn" title="Til / Язык / Language" aria-expanded="false">
+          <i data-lucide="globe"></i>
+          <span id="langCode">UZ</span>
+        </button>
+        <div id="langMenu" class="theme-menu lang-menu">
+          <div class="theme-menu-head" data-i18n="langHead">Til</div>
+          <button type="button" class="theme-opt lang-opt" data-lang-id="uz">
+            <span class="lang-badge">UZ</span>
+            <span class="theme-opt-txt"><b>O'zbekcha</b><small>Uzbek</small></span>
+            <i data-lucide="check" class="theme-chk"></i>
+          </button>
+          <button type="button" class="theme-opt lang-opt" data-lang-id="ru">
+            <span class="lang-badge">RU</span>
+            <span class="theme-opt-txt"><b>Русский</b><small>Russian</small></span>
+            <i data-lucide="check" class="theme-chk"></i>
+          </button>
+          <button type="button" class="theme-opt lang-opt" data-lang-id="en">
+            <span class="lang-badge">EN</span>
+            <span class="theme-opt-txt"><b>English</b><small>English</small></span>
+            <i data-lucide="check" class="theme-chk"></i>
+          </button>
+        </div>
+      </div>
+      <div class="theme-picker-wrap" id="themePickerWrap">
+        <button type="button" id="themeBtn" class="btn-mini theme-btn" title="Mavzu" aria-expanded="false">
+          <i data-lucide="palette"></i>
+        </button>
+        <div id="themeMenu" class="theme-menu">
+          <div class="theme-menu-head" data-i18n="themeHead">Mavzu</div>
+          <button type="button" class="theme-opt" data-theme-id="oxford">
+            <span class="theme-swatch" style="background:#101a15;border-color:#d4a857"><i style="background:#d4a857"></i><i style="background:#274f3b"></i></span>
+            <span class="theme-opt-txt"><b data-i18n="themeOxford">Oxford</b><small data-i18n="themeOxfordSub">Zumrad kutubxona</small></span>
+            <i data-lucide="check" class="theme-chk"></i>
+          </button>
+          <button type="button" class="theme-opt" data-theme-id="parchment">
+            <span class="theme-swatch" style="background:#f5efe3;border-color:#2c5e44"><i style="background:#2c5e44"></i><i style="background:#c89b6b"></i></span>
+            <span class="theme-opt-txt"><b data-i18n="themePaper">Qog'oz</b><small data-i18n="themePaperSub">Yorug' kitob sahifasi</small></span>
+            <i data-lucide="check" class="theme-chk"></i>
+          </button>
+          <button type="button" class="theme-opt" data-theme-id="telegram">
+            <span class="theme-swatch" style="background:#1c2530;border-color:#4ea4f5"><i style="background:#4ea4f5"></i><i style="background:#2b3948"></i></span>
+            <span class="theme-opt-txt"><b>Telegram</b><small data-i18n="themeTgSub">Tizim rangi</small></span>
+            <i data-lucide="check" class="theme-chk"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="content"></main>
+
+  <!-- Sticky Plyr Audiobook Player -->
+  <div id="audioBar" class="audio-bar hidden">
+    <div class="audio-bar-top">
+      <img id="abCover" class="ab-cover hidden" src="" alt="" />
+      <div id="abIcon" class="ab-cover-icon"><i data-lucide="headphones"></i></div>
+      <div class="audio-bar-meta">
+        <div id="abTitle" class="ab-title">Audiokitob</div>
+        <div id="abAuthor" class="ab-author">ZiyoNET Audio</div>
+      </div>
+      <button id="abSpeedBtn" class="btn-mini btn-speed" title="Tezlik">1x</button>
+      <button id="abSendBtn" class="btn-mini" title="Chatga yuborish"><i data-lucide="send"></i></button>
+      <button id="abCloseBtn" class="btn-mini" title="Yopish"><i data-lucide="x"></i></button>
+    </div>
+    <audio id="audioEl" controls playsinline preload="metadata"></audio>
+  </div>
+
+  <!-- Full-Screen Virtual Book Reader Modal (PDF.js + StPageFlip) -->
+  <div id="readerModal" class="reader-modal hidden">
+    <div class="reader-top">
+      <div class="reader-title-wrap">
+        <div id="rdTitle" class="rd-title">Kitob</div>
+        <div id="rdPageInfo" class="rd-sub">Yuklanmoqda...</div>
+      </div>
+      <button id="rdSendBtn" class="btn-mini" title="Chatga yuborish"><i data-lucide="send"></i></button>
+      <button id="rdCloseBtn" class="btn-mini" title="Yopish"><i data-lucide="x"></i></button>
+    </div>
+    <div id="rdStage" class="reader-stage">
+      <div id="rdLoader" class="loader"><div class="spinner"></div>Sahifalar ochilmoqda...</div>
+      <div id="rdError" class="rd-error hidden">
+        <div class="rd-error-icon"><i data-lucide="file-warning"></i></div>
+        <div id="rdErrorText" class="rd-error-text">PDF faylni brauzerda ochib bo'lmadi.</div>
+        <button id="rdErrorSend" class="btn-primary"><i data-lucide="send"></i> PDF'ni chatga yuborish</button>
+      </div>
+      <div id="flipBook" class="flip-book"></div>
+      <iframe id="rdIframe" class="rd-iframe hidden" frameborder="0"></iframe>
+    </div>
+    <div id="rdControls" class="reader-controls hidden">
+      <button id="rdPrevBtn" class="rd-nav-btn"><i data-lucide="chevron-left"></i> <span data-i18n="prev">Oldingi</span></button>
+      <span id="rdCounter" class="rd-counter">1 / 1</span>
+      <button id="rdNextBtn" class="rd-nav-btn"><span data-i18n="next">Keyingi</span> <i data-lucide="chevron-right"></i></button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Native Telegram Bottom Tab Bar (Crisp Lucide Vector Icons + Gliding Morph Pill) -->
+  <nav class="tabbar" role="tablist">
+    <span class="tab-morph-pill" id="tabMorphPill" aria-hidden="true"></span>
+    <button class="tab active" data-tab="search"><i data-lucide="search"></i><small data-i18n="tabSearch">Qidiruv</small></button>
+    <button class="tab" data-tab="school"><i data-lucide="graduation-cap"></i><small data-i18n="tabSchool">Darslik</small></button>
+    <button class="tab" data-tab="audio"><i data-lucide="headphones"></i><small data-i18n="tabAudio">Audio</small></button>
+    <button class="tab" data-tab="top"><i data-lucide="flame"></i><small data-i18n="tabTop">Top &amp; OTM</small></button>
+    <button class="tab" data-tab="scopus"><i data-lucide="microscope"></i><small>Scopus</small></button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.polyfilled.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
